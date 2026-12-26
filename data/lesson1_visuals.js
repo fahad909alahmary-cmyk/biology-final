@@ -3,122 +3,193 @@
 const L = window.__L1;
 const P = (en, ar, fn) => ({ en, ar, fn });
 
-// ---------- SVG 1: أنبوب الطرد المركزي ----------
-const tube = `<svg viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Centrifuged blood tube">
-<defs><clipPath id="tclip"><path d="M300 50 V380 a60 60 0 0 0 120 0 V50 Z"/></clipPath>
-<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
-<g clip-path="url(#tclip)">
- <rect class="part" data-part="plasma" x="300" y="50" width="120" height="205" fill="#f6dc8e"/>
- <rect class="part" data-part="buffy" x="300" y="255" width="120" height="14" fill="#ece8df"/>
- <rect class="part" data-part="rbcs" x="300" y="269" width="120" height="200" fill="#b3122a"/>
+// مساعد مسميات الأطلس الطبي: خط إشارة دقيق + نقطة تثبيت + نص واضح
+const atlasLbl = (part, text, x, y, px, py, anchor) => {
+  const lead = px != null
+    ? `<line class="lead" x1="${x + (anchor === 'start' ? -6 : anchor === 'end' ? 6 : 0)}" y1="${y - 4}" x2="${px}" y2="${py}"/><circle class="lead" cx="${px}" cy="${py}" r="2.6" fill="var(--svg-line)"/>`
+    : '';
+  return `<g class="lbl" data-part="${part}">${lead}<text class="halo" x="${x}" y="${y}" text-anchor="${anchor || 'middle'}">${text}</text></g>`;
+};
+
+// ---------- SVG 1: أنبوب الطرد المركزي (أسلوب أطلس طبي) ----------
+const tube = `<svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Centrifuged blood tube">
+<defs>
+  <clipPath id="tclip-atlas"><path d="M300 46 V348 a56 56 0 0 0 112 0 V46 Z"/></clipPath>
+  <linearGradient id="g-plasma" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E6D2A2"/><stop offset=".5" stop-color="#EDE0BD"/><stop offset="1" stop-color="#D4BC86"/></linearGradient>
+  <linearGradient id="g-rbc-col" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8F2632"/><stop offset=".45" stop-color="#B03A44"/><stop offset="1" stop-color="#781C26"/></linearGradient>
+  <marker id="ah-tube" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1.5L8.5 5L1 8.5z" fill="var(--accent)"/></marker>
+</defs>
+<g clip-path="url(#tclip-atlas)">
+  <rect class="part" data-part="plasma" x="300" y="64" width="112" height="176" fill="url(#g-plasma)"/>
+  <ellipse cx="356" cy="64" rx="56" ry="5" fill="#F2E7CA" opacity=".8"/>
+  <rect class="part" data-part="buffy" x="300" y="240" width="112" height="12" fill="#E8E4DA"/>
+  <line x1="300" y1="240" x2="412" y2="240" stroke="#C5BEB0" stroke-width="1"/>
+  <rect class="part" data-part="rbcs" x="300" y="252" width="112" height="160" fill="url(#g-rbc-col)"/>
+  <rect x="314" y="48" width="9" height="330" rx="4" fill="#FFFFFF" opacity=".18" pointer-events="none"/>
 </g>
-<path d="M300 50 V380 a60 60 0 0 0 120 0 V50" fill="none" stroke="var(--svg-line)" stroke-width="4"/>
-<rect x="290" y="42" width="140" height="12" rx="5" fill="var(--svg-line)"/>
-<path class="part" data-part="centrifuge" d="M215 150 a55 55 0 1 1 -8 70" fill="none" stroke="var(--accent)" stroke-width="6" marker-end="url(#ah)" style="color:var(--accent)"/>
-${svgLbl('centrifuge','Centrifuge',190,300,null,null,'middle')}
-${svgLbl('plasma','Plasma (55%)',470,150,420,150,'start')}
-${svgLbl('buffy','Buffy coat: WBCs &amp; Platelets',470,262,420,262,'start')}
-${svgLbl('rbcs','Red Blood Cells (45%)',470,350,420,350,'start')}
+<path d="M300 46 V348 a56 56 0 0 0 112 0 V46" fill="none" stroke="var(--svg-line)" stroke-width="2.2"/>
+<rect x="292" y="38" width="128" height="10" rx="4" fill="var(--surface2)" stroke="var(--svg-line)" stroke-width="1.8"/>
+<!-- Graduated tick marks -->
+<g stroke="var(--svg-line)" stroke-width="1" opacity=".6">
+  <line x1="300" y1="110" x2="310" y2="110"/><line x1="300" y1="160" x2="310" y2="160"/><line x1="300" y1="210" x2="310" y2="210"/><line x1="300" y1="295" x2="310" y2="295"/><line x1="300" y1="340" x2="310" y2="340"/>
+</g>
+<g class="part" data-part="centrifuge">
+  <path d="M196 156 a36 36 0 1 1 -8 50" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" marker-end="url(#ah-tube)"/>
+  <circle cx="215" cy="186" r="4" fill="var(--accent)" opacity=".3"/>
+</g>
+${atlasLbl('centrifuge','Centrifuge',215,254,null,null,'middle')}
+${atlasLbl('plasma','Plasma (55%)',468,154,412,150,'start')}
+${atlasLbl('buffy','Buffy coat: WBCs &amp; Platelets',468,250,412,246,'start')}
+${atlasLbl('rbcs','Red Blood Cells (45%)',468,334,412,330,'start')}
 </svg>`;
 
-// ---------- SVG 2: كرية الدم الحمراء ----------
-const hbPts = [[508,235],[525,212],[525,258],[598,235],[612,212],[612,258]];
-const rbc = `<svg viewBox="0 0 800 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RBC structure">
-<defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e86a6a"/><stop offset=".35" stop-color="#e04848"/><stop offset="1" stop-color="#a50f1f"/></radialGradient></defs>
-<g class="part" data-part="biconcave"><circle cx="190" cy="215" r="105" fill="url(#rg)" stroke="#7a0c18" stroke-width="3"/><circle cx="190" cy="215" r="42" fill="#f08a8a" opacity=".75"/></g>
-<line class="part" data-part="size" x1="85" y1="350" x2="295" y2="350" stroke="var(--accent)" stroke-width="4" marker-start="url(#ah2)" marker-end="url(#ah2)"/>
-<defs><marker id="ah2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs>
-${svgLbl('size','6–8 µm',190,385)}
-${svgLbl('biconcave','Biconcave disc (top view)',190,60,190,112)}
-<g transform="translate(-40,0)">
- <path class="part" data-part="biconcave" d="M500 230 C500 165 540 150 575 165 C590 172 610 172 625 165 C660 150 700 165 700 230 C700 295 660 310 625 295 C610 288 590 288 575 295 C540 310 500 295 500 230 Z" fill="url(#rg)" stroke="#7a0c18" stroke-width="3"/>
- <ellipse class="part" data-part="nonucleus" cx="600" cy="230" rx="30" ry="14" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 5"/>
- ${hbPts.map(([x,y]) => `<circle class="part" data-part="hb" cx="${x}" cy="${y}" r="10" fill="#5e0714" stroke="#fff" stroke-width="1.5"/><circle class="part" data-part="o2" cx="${x+13}" cy="${y-9}" r="5" fill="#4aa3ff"/><circle class="part" data-part="o2" cx="${x+13}" cy="${y+3}" r="5" fill="#4aa3ff"/>`).join('')}
+// ---------- SVG 2: كرية الدم الحمراء (أطلس تشريحي) ----------
+const hbPts = [[478,220],[496,198],[496,242],[572,220],[588,198],[588,242]];
+const rbc = `<svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RBC structure">
+<defs>
+  <radialGradient id="rg-atlas" cx="50%" cy="48%" r="52%">
+    <stop offset="0" stop-color="#E2A4A6"/><stop offset=".38" stop-color="#C6545C"/><stop offset=".85" stop-color="#9E2B35"/><stop offset="1" stop-color="#7B1D26"/>
+  </radialGradient>
+  <linearGradient id="rg-sec" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#C4535B"/><stop offset=".5" stop-color="#A6323C"/><stop offset="1" stop-color="#87212A"/>
+  </linearGradient>
+  <marker id="ah-rbc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="var(--svg-line)"/></marker>
+</defs>
+<!-- Top view -->
+<g class="part" data-part="biconcave">
+  <circle cx="184" cy="205" r="96" fill="url(#rg-atlas)" stroke="#731B24" stroke-width="2"/>
+  <circle cx="184" cy="205" r="38" fill="#E8B5B7" opacity=".55" stroke="#B54952" stroke-width="1" stroke-dasharray="3 3"/>
 </g>
-${svgLbl('biconcave','Biconcave disc (cross-section)',560,90,560,150)}
-${svgLbl('nonucleus','No nucleus',480,390,560,243)}
-${svgLbl('hb','Hemoglobin (Hb)',700,400,574,266,'middle')}
-${svgLbl('o2','Oxygen (O₂)',700,130,598,190,'middle')}
+<g class="part" data-part="size">
+  <line x1="88" y1="326" x2="280" y2="326" stroke="var(--svg-line)" stroke-width="1.6" marker-start="url(#ah-rbc)" marker-end="url(#ah-rbc)"/>
+  <line x1="88" y1="316" x2="88" y2="336" stroke="var(--svg-line)" stroke-width="1.2"/>
+  <line x1="280" y1="316" x2="280" y2="336" stroke="var(--svg-line)" stroke-width="1.2"/>
+</g>
+${atlasLbl('size','6–8 µm',184,358)}
+${atlasLbl('biconcave','Biconcave disc (top view)',184,68,184,108)}
+<!-- Cross-section -->
+<g>
+  <path class="part" data-part="biconcave" d="M438 220 C438 158 476 144 510 158 C524 164 544 164 558 158 C592 144 630 158 630 220 C630 282 592 296 558 282 C544 276 524 276 510 282 C476 296 438 282 438 220 Z" fill="url(#rg-sec)" stroke="#731B24" stroke-width="2"/>
+  <ellipse class="part" data-part="nonucleus" cx="534" cy="220" rx="28" ry="13" fill="#FAF9F5" fill-opacity=".14" stroke="#FAF9F5" stroke-width="1.8" stroke-dasharray="4 4"/>
+  ${hbPts.map(([x,y]) => `<circle class="part" data-part="hb" cx="${x}" cy="${y}" r="8.5" fill="#591522" stroke="#F0D8DC" stroke-width="1.2"/><circle class="part" data-part="o2" cx="${x+12}" cy="${y-8}" r="4.5" fill="#5A87A8" stroke="#E5EFF7" stroke-width="1"/><circle class="part" data-part="o2" cx="${x+12}" cy="${y+3}" r="4.5" fill="#5A87A8" stroke="#E5EFF7" stroke-width="1"/>`).join('')}
+</g>
+${atlasLbl('biconcave','Biconcave disc (cross-section)',534,82,534,154)}
+${atlasLbl('nonucleus','No nucleus',460,356,534,234)}
+${atlasLbl('hb','Hemoglobin (Hb)',676,356,588,250)}
+${atlasLbl('o2','Oxygen (O₂)',706,134,602,190)}
 </svg>`;
 
-// ---------- SVG 3: شجرة Hematopoiesis ----------
+// ---------- SVG 3: شجرة Hematopoiesis (توزيع متباعد وألوان أنسجة مطفية) ----------
 const nodes = [
- ['stem',450,40,['Hematopoietic stem cell','(Hemocytoblast)'],'#7b3fa0',1,'r'],
- ['myeloid',250,150,['Common myeloid','progenitor'],'#9b59b6'],
- ['lymphoid',740,150,['Common lymphoid','progenitor'],'#9b59b6'],
- ['mega',60,270,['Megakaryocyte'],'#7d3c98',1,'big'],
- ['ery',215,270,['Erythrocyte','(RBC)'],'#e53935',0],
- ['mast',310,270,['Mast cell'],'#4a235a'],
- ['myeloblast',425,270,['Myeloblast'],'#a569bd'],
- ['plt',60,400,['Thrombocytes','(Platelets)'],'#c39bd3',0],
- ['baso',250,400,['Basophil'],'#5b2c83'],
- ['neut',350,400,['Neutrophil'],'#d2b4de'],
- ['eos',450,400,['Eosinophil'],'#e74c3c'],
- ['mono',550,400,['Monocyte'],'#b39ddb'],
- ['macro',550,500,['Macrophage','(in tissue)'],'#cdb4db','big'],
- ['small',700,270,['Small lymphocyte'],'#8e44ad'],
- ['nk',840,270,['Natural killer','(NK) cell'],'#a569bd'],
- ['bly',650,350,['B lymphocyte'],'#8e44ad'],
- ['tly',770,350,['T lymphocyte'],'#8e44ad'],
- ['plasmac',650,440,['Plasma cell'],'#6c3483','big']
+ ['stem',480,46,['Hematopoietic stem cell','(Hemocytoblast)'],'#7B5E86',1],
+ ['myeloid',270,150,['Common myeloid','progenitor'],'#7D6E8A'],
+ ['lymphoid',770,150,['Common lymphoid','progenitor'],'#60748A'],
+ ['mega',76,272,['Megakaryocyte'],'#8B6D82','big'],
+ ['ery',208,272,['Erythrocyte','(RBC)'],'#AE3E47'],
+ ['mast',330,272,['Mast cell'],'#6B5773'],
+ ['myeloblast',458,272,['Myeloblast'],'#877091'],
+ ['plt',76,408,['Thrombocytes','(Platelets)'],'#5E8394'],
+ ['baso',222,408,['Basophil'],'#50567E'],
+ ['neut',338,408,['Neutrophil'],'#9B7D8C'],
+ ['eos',454,408,['Eosinophil'],'#C26A5A'],
+ ['mono',570,408,['Monocyte'],'#736D8F'],
+ ['macro',570,520,['Macrophage','(in tissue)'],'#696385','big'],
+ ['small',712,272,['Small lymphocyte'],'#586E8C'],
+ ['nk',868,272,['Natural killer','(NK) cell'],'#687D96'],
+ ['bly',676,378,['B lymphocyte'],'#586E8C'],
+ ['tly',818,378,['T lymphocyte'],'#586E8C'],
+ ['plasmac',676,490,['Plasma cell'],'#4B5F7A','big']
 ];
 const edges = [['stem','myeloid'],['stem','lymphoid'],['myeloid','mega'],['myeloid','ery'],['myeloid','mast'],['myeloid','myeloblast'],['mega','plt'],
  ['myeloblast','baso'],['myeloblast','neut'],['myeloblast','eos'],['myeloblast','mono'],['mono','macro'],['lymphoid','small'],['lymphoid','nk'],['small','bly'],['small','tly'],['bly','plasmac']];
 const nm = Object.fromEntries(nodes.map(n => [n[0], n]));
-const tree = `<svg viewBox="0 0 900 570" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hematopoiesis tree">
-<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--svg-line)"/></marker></defs>
-${edges.map(([a,b]) => `<line x1="${nm[a][1]}" y1="${nm[a][2]+22}" x2="${nm[b][1]}" y2="${nm[b][2]-24}" stroke="var(--svg-line)" stroke-width="2.5" marker-end="url(#ah3)"/>`).join('')}
+const tree = `<svg viewBox="0 0 960 592" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hematopoiesis tree">
+<defs><marker id="ah-tree" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M1 1.5L8.5 5L1 8.5z" fill="var(--svg-line)"/></marker></defs>
+${edges.map(([a,b]) => {
+  const ra = nm[a][5] === 'big' ? 25 : 20, rb = nm[b][5] === 'big' ? 25 : 20;
+  return `<line x1="${nm[a][1]}" y1="${nm[a][2] + ra + 2}" x2="${nm[b][1]}" y2="${nm[b][2] - rb - 4}" stroke="var(--svg-line)" stroke-width="1.4" marker-end="url(#ah-tree)"/>`;
+}).join('')}
 ${nodes.map(([id,x,y,lab,col,flag]) => {
-  const r = flag === 'big' ? 26 : 21;
-  const cell = `<g class="part" data-part="${id}"><circle cx="${x}" cy="${y}" r="${r}" fill="${col}" fill-opacity=".35" stroke="${col}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r*0.45}" fill="${col}"/></g>`;
+  const r = flag === 'big' ? 24 : 19;
+  const cell = `<g class="part" data-part="${id}"><circle cx="${x}" cy="${y}" r="${r}" fill="${col}" fill-opacity=".22" stroke="${col}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r*0.44}" fill="${col}" fill-opacity=".85"/></g>`;
   const isStem = id === 'stem';
   const text = lab.map((t,i) => isStem
-     ? `<tspan x="${x+34}" dy="${i?18:-2}">${t}</tspan>`
-     : `<tspan x="${x}" dy="${i?16:0}">${t}</tspan>`).join('');
-  const ty = isStem ? y : y + r + 17;
-  return cell + `<g class="lbl" data-part="${id}"><text class="halo" x="${isStem?x+34:x}" y="${ty}" text-anchor="${isStem?'start':'middle'}" style="font-size:15px">${text}</text></g>`;
+     ? `<tspan x="${x+32}" dy="${i?17:-2}">${t}</tspan>`
+     : `<tspan x="${x}" dy="${i?15:0}">${t}</tspan>`).join('');
+  const ty = isStem ? y : y + r + 16;
+  return cell + `<g class="lbl" data-part="${id}"><text class="halo" x="${isStem?x+32:x}" y="${ty}" text-anchor="${isStem?'start':'middle'}" style="font-size:13.5px">${text}</text></g>`;
 }).join('')}
 </svg>`;
 
-// ---------- SVG 4: أنواع WBCs ----------
-const cellBody = (x,y,r,fill,stroke) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="3"/>`;
-const dots = (x,y,r,n,col,rad) => Array.from({length:n},(_,i)=>{const a=i*2.399,d=(r-8)*Math.sqrt((i+.5)/n);return `<circle cx="${x+Math.cos(a)*d}" cy="${y+Math.sin(a)*d}" r="${rad}" fill="${col}"/>`}).join('');
-const wbc = `<svg viewBox="0 0 900 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Types of WBCs">
-<g class="part" data-part="neut">${cellBody(90,140,58,'#f3e3e6','#c9a3ad')}${dots(90,140,58,26,'#e7c6cf',2)}
- <g fill="#5a2a5e"><circle cx="68" cy="125" r="11"/><circle cx="92" cy="115" r="10"/><circle cx="105" cy="143" r="11"/><circle cx="80" cy="160" r="10"/></g><path d="M68 125 L92 115 L105 143 L80 160" stroke="#5a2a5e" stroke-width="4" fill="none"/></g>
-<g class="part" data-part="eos">${cellBody(270,140,58,'#f7cfc4','#d97b66')}${dots(270,140,58,34,'#e03a2c',3.5)}
- <g fill="#3b3a8a"><ellipse cx="250" cy="140" rx="16" ry="25"/><ellipse cx="292" cy="140" rx="16" ry="25"/></g></g>
-<g class="part" data-part="baso">${cellBody(450,140,58,'#d9def0','#7b84b8')}
- <g fill="#2b2a6b" opacity=".92"><ellipse cx="437" cy="135" rx="20" ry="30"/><ellipse cx="468" cy="148" rx="20" ry="28"/></g>${dots(450,140,58,22,'#3a2f8f',5)}</g>
-<g class="part" data-part="mono">${cellBody(630,140,68,'#e8e3f1','#9a8bbf')}
- <path d="M606 112 C640 96 676 110 668 142 C662 170 636 186 612 172 C634 160 640 146 622 134 C614 128 606 122 606 112Z" fill="#5d4a99"/></g>
-<g class="part" data-part="lymph">${cellBody(810,140,48,'#dfe8f4','#7d9bc4')}<circle cx="810" cy="140" r="37" fill="#352a7a"/></g>
-${svgLbl('neut','Neutrophils',90,250)}${svgLbl('neut','54–62%',90,274)}
-${svgLbl('eos','Eosinophils',270,250)}${svgLbl('eos','1–3%',270,274)}
-${svgLbl('baso','Basophils',450,250)}${svgLbl('baso','&lt;1%',450,274)}
-${svgLbl('mono','Monocytes',630,250)}${svgLbl('mono','3–9%',630,274)}
-${svgLbl('lymph','Lymphocytes',810,250)}${svgLbl('lymph','25–33%',810,274)}
-<g class="lbl" data-part="neut"><text x="450" y="340" text-anchor="middle" style="font-size:15px;opacity:.75">Granulocytes: Neutrophils · Eosinophils · Basophils</text></g>
+// ---------- SVG 4: أنواع WBCs (صبغة Wright-Giemsa مطفية) ----------
+const cellBody = (x,y,r,fill,stroke) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+const dots = (x,y,r,n,col,rad) => Array.from({length:n},(_,i)=>{const a=i*2.399,d=(r-9)*Math.sqrt((i+.5)/n);return `<circle cx="${x+Math.cos(a)*d}" cy="${y+Math.sin(a)*d}" r="${rad}" fill="${col}" opacity=".82"/>`}).join('');
+const wbc = `<svg viewBox="0 0 920 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Types of WBCs">
+<g class="part" data-part="neut">${cellBody(95,134,54,'#EFE3E5','#BEA1A8')}${dots(95,134,54,24,'#D6B5BD',1.8)}
+ <g fill="#5B486B"><circle cx="75" cy="120" r="10.5"/><circle cx="98" cy="112" r="9.5"/><circle cx="110" cy="138" r="10.5"/><circle cx="86" cy="154" r="9.5"/></g><path d="M75 120 L98 112 L110 138 L86 154" stroke="#5B486B" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>
+<g class="part" data-part="eos">${cellBody(277,134,54,'#F0CFC7','#C48474')}${dots(277,134,54,32,'#C25948',3)}
+ <g fill="#4A4B78"><ellipse cx="258" cy="134" rx="14.5" ry="23"/><ellipse cx="297" cy="134" rx="14.5" ry="23"/><path d="M270 134 H285" stroke="#4A4B78" stroke-width="3.5"/></g></g>
+<g class="part" data-part="baso">${cellBody(460,134,54,'#D8DCE8','#868EAA')}
+ <g fill="#3E416B" opacity=".88"><ellipse cx="448" cy="130" rx="18" ry="27"/><ellipse cx="476" cy="142" rx="18" ry="25"/></g>${dots(460,134,54,20,'#424570',4.4)}</g>
+<g class="part" data-part="mono">${cellBody(642,134,62,'#E5E2EC','#9B95B0')}
+ <path d="M620 108 C650 94 684 108 676 138 C670 164 646 178 624 166 C644 154 650 140 634 128 C626 122 620 116 620 108Z" fill="#5D547A"/></g>
+<g class="part" data-part="lymph">${cellBody(825,134,46,'#DDE4ED','#879BB3')}<circle cx="825" cy="134" r="35" fill="#424C6E"/></g>
+${atlasLbl('neut','Neutrophils',95,232)}
+<g class="lbl" data-part="neut"><text x="95" y="254" text-anchor="middle" style="font-size:13px;fill:var(--muted)">54–62%</text></g>
+${atlasLbl('eos','Eosinophils',277,232)}
+<g class="lbl" data-part="eos"><text x="277" y="254" text-anchor="middle" style="font-size:13px;fill:var(--muted)">1–3%</text></g>
+${atlasLbl('baso','Basophils',460,232)}
+<g class="lbl" data-part="baso"><text x="460" y="254" text-anchor="middle" style="font-size:13px;fill:var(--muted)">&lt;1%</text></g>
+${atlasLbl('mono','Monocytes',642,232)}
+<g class="lbl" data-part="mono"><text x="642" y="254" text-anchor="middle" style="font-size:13px;fill:var(--muted)">3–9%</text></g>
+${atlasLbl('lymph','Lymphocytes',825,232)}
+<g class="lbl" data-part="lymph"><text x="825" y="254" text-anchor="middle" style="font-size:13px;fill:var(--muted)">25–33%</text></g>
+<g class="lbl" data-part="neut">
+  <path d="M46 284 V294 H510 V284" fill="none" stroke="var(--svg-line)" stroke-width="1.2"/>
+  <text x="278" y="318" text-anchor="middle" style="font-size:13px;fill:var(--muted)">Granulocytes: Neutrophils · Eosinophils · Basophils</text>
+</g>
 </svg>`;
 
-// ---------- SVG 5: الصفائح وتكوّن الجلطة ----------
-const rods = [[80,170],[130,230],[180,160],[230,250],[120,290],[250,190]];
-const clot = `<svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Platelets and clot">
-<rect class="part" data-part="wall" x="30" y="60" width="330" height="26" fill="#c98a6b"/><rect class="part" data-part="wall" x="440" y="60" width="330" height="26" fill="#c98a6b"/>
-<rect class="part" data-part="wall" x="30" y="340" width="740" height="26" fill="#c98a6b"/>
-<rect x="30" y="86" width="740" height="254" fill="#f4d6a0" opacity=".35"/>
-${rods.map(([x,y],i)=>`<rect class="part" data-part="fibrinogen" x="${x}" y="${y}" width="34" height="8" rx="4" fill="#7a6bd0" transform="rotate(${i*35} ${x+17} ${y+4})"/>`).join('')}
-<g class="part" data-part="fibrin" stroke="#8e44ad" stroke-width="3" opacity=".9">
- <line x1="350" y1="90" x2="450" y2="230"/><line x1="450" y1="90" x2="350" y2="230"/><line x1="340" y1="140" x2="460" y2="140"/><line x1="340" y1="190" x2="460" y2="190"/><line x1="380" y1="90" x2="380" y2="240"/><line x1="420" y1="90" x2="420" y2="240"/><line x1="350" y1="90" x2="470" y2="200"/><line x1="450" y1="90" x2="330" y2="200"/></g>
-<g class="part" data-part="rbcs"><ellipse cx="378" cy="165" rx="20" ry="12" fill="#c0392b"/><ellipse cx="425" cy="195" rx="20" ry="12" fill="#c0392b"/><ellipse cx="400" cy="125" rx="20" ry="12" fill="#c0392b"/><ellipse cx="610" cy="200" rx="22" ry="13" fill="#c0392b"/><ellipse cx="620" cy="280" rx="22" ry="13" fill="#c0392b"/></g>
-<g class="part" data-part="platelets" fill="#5dade2" stroke="#2874a6" stroke-width="2">
- <path d="M388 70 l10 -8 l10 8 l-4 12 l-12 0z"/><path d="M360 78 l9 -6 l9 7 l-4 11 l-11 0z"/><path d="M418 78 l9 -7 l10 7 l-3 11 l-12 0z"/><path d="M400 92 l9 -5 l8 6 l-3 9 l-11 0z"/><path d="M376 94 l8 -5 l9 6 l-3 9 l-11 0z"/></g>
-<g class="part" data-part="break"><rect x="360" y="52" width="80" height="40" fill="none" stroke="#e74c3c" stroke-width="3" stroke-dasharray="7 5"/></g>
-${svgLbl('platelets','Platelets',560,40,435,78,'start')}
-${svgLbl('break','Broken vessel wall',150,40,358,64,'middle')}
-${svgLbl('fibrin','Fibrin mesh',540,120,455,150,'start')}
-${svgLbl('rbcs','Trapped RBCs',700,240,632,208,'middle')}
-${svgLbl('fibrinogen','Fibrinogen (plasma protein)',180,330,180,262,'middle')}
+// ---------- SVG 5: الصفائح وتكوّن الجلطة (أسلوب أطلس طبي) ----------
+const rods = [[88,162],[138,218],[186,154],[234,236],[124,274],[248,182]];
+const clot = `<svg viewBox="0 0 800 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Platelets and clot">
+<!-- Vessel wall -->
+<g class="part" data-part="wall">
+  <rect x="30" y="64" width="326" height="24" rx="2" fill="#C9A28C" stroke="#9E7661" stroke-width="1.4"/>
+  <rect x="444" y="64" width="326" height="24" rx="2" fill="#C9A28C" stroke="#9E7661" stroke-width="1.4"/>
+  <rect x="30" y="314" width="740" height="24" rx="2" fill="#C9A28C" stroke="#9E7661" stroke-width="1.4"/>
+</g>
+<!-- Plasma lumen -->
+<rect x="30" y="88" width="740" height="226" fill="#EBDDC2" opacity=".36"/>
+<!-- Soluble fibrinogen rods -->
+${rods.map(([x,y],i)=>`<rect class="part" data-part="fibrinogen" x="${x}" y="${y}" width="32" height="7" rx="3.5" fill="#7D6C94" stroke="#5A4B6E" stroke-width="1" transform="rotate(${i*35} ${x+16} ${y+3.5})"/>`).join('')}
+<!-- Cross-linked fibrin mesh -->
+<g class="part" data-part="fibrin" stroke="#6E4E75" stroke-width="2.2" stroke-linecap="round" opacity=".88">
+  <line x1="352" y1="90" x2="448" y2="218"/><line x1="448" y1="90" x2="352" y2="218"/>
+  <line x1="344" y1="136" x2="456" y2="136"/><line x1="344" y1="180" x2="456" y2="180"/>
+  <line x1="380" y1="90" x2="380" y2="224"/><line x1="420" y1="90" x2="420" y2="224"/>
+  <line x1="352" y1="90" x2="464" y2="192"/><line x1="448" y1="90" x2="336" y2="192"/>
+</g>
+<!-- Trapped & flowing RBCs -->
+<g class="part" data-part="rbcs" fill="#A83842" stroke="#751F28" stroke-width="1.2">
+  <ellipse cx="378" cy="158" rx="19" ry="11"/><ellipse cx="424" cy="186" rx="19" ry="11"/>
+  <ellipse cx="400" cy="122" rx="19" ry="11"/><ellipse cx="604" cy="190" rx="20" ry="12"/><ellipse cx="614" cy="264" rx="20" ry="12"/>
+</g>
+<!-- Activated platelets -->
+<g class="part" data-part="platelets" fill="#638BA6" stroke="#3F627A" stroke-width="1.5">
+  <path d="M388 72 l10 -7 l10 7 l-4 11 l-12 0z"/><path d="M360 80 l9 -6 l9 7 l-4 10 l-11 0z"/>
+  <path d="M418 80 l9 -6 l10 7 l-3 10 l-12 0z"/><path d="M400 94 l9 -5 l8 6 l-3 9 l-11 0z"/>
+  <path d="M376 96 l8 -5 l9 6 l-3 9 l-11 0z"/>
+</g>
+<!-- Break site -->
+<g class="part" data-part="break">
+  <rect x="358" y="56" width="84" height="38" rx="4" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/>
+</g>
+${atlasLbl('break','Broken vessel wall',180,34,356,68,'middle')}
+${atlasLbl('platelets','Platelets',562,34,435,80,'start')}
+${atlasLbl('fibrin','Fibrin mesh',562,118,452,148,'start')}
+${atlasLbl('rbcs','Trapped RBCs',686,238,624,196,'middle')}
+${atlasLbl('fibrinogen','Fibrinogen (plasma protein)',190,300,154,224,'middle')}
 </svg>`;
 
 L.svgs = {

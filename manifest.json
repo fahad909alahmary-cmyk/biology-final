@@ -1,15 +1,15 @@
 {
-  "name": "Biology Final — مذاكرة الأحياء",
+  "name": "Biology Final — أطلس مذاكرة الأحياء",
   "short_name": "Biology Final",
-  "description": "موقع تفاعلي شامل لمذاكرة منهج فاينل الأحياء (Biology) مصمم لشاشة الآيباد.",
+  "description": "أطلس وموقع تفاعلي لمذاكرة منهج فاينل الأحياء (Biology) مصمم لشاشة الآيباد.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "dir": "rtl",
   "lang": "ar",
-  "background_color": "#0B0F19",
-  "theme_color": "#0B0F19",
+  "background_color": "#FAF9F5",
+  "theme_color": "#9F1239",
   "icons": [
     {
       "src": "assets/icons/icon-192.png",
